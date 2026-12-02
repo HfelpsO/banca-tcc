@@ -6,8 +6,7 @@ Sistema de agendamento de banca de TCC e postagem do PDF.
 
 ## Integrantes
 
-- _Nome do(a) aluno(a)_
-- _Nome do(a) aluno(a)_ (se for em dupla)
+- Heitor Felipe Trindade Deodato — matrícula 20241002801921
 
 ## Como executar
 
