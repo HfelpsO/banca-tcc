@@ -26,11 +26,14 @@ O `db.json` começa vazio, só com o coordenador. Os demais dados são cadastrad
 |-------------|--------------------|-------|
 | Coordenador | helena@univ.edu.br | 123   |
 
-Alunos e professores cadastrados pelo coordenador recebem a senha **123** e entram com o e-mail cadastrado.
+Alunos e professores podem se cadastrar sozinhos pelo link **"Cadastre-se"** na tela de login
+(o aluno precisa de um curso já cadastrado pelo coordenador). Os cadastrados pelo coordenador
+recebem a senha **123**.
 
 ### Roteiro de uso
 
-1. **Coordenador:** cadastra curso, alunos, professores, salas e o período letivo.
+1. **Coordenador:** cadastra curso, salas e o período letivo.
+   Alunos e professores fazem o autocadastro (ou o coordenador cadastra).
 2. **Aluno:** cadastra o TCC em "Meu TCC" e envia o PDF de pré-banca em "Enviar PDF".
 3. **Orientador:** aprova o PDF em "PDFs dos orientandos" → o TCC fica APTO_BANCA.
 4. **Aluno:** solicita a banca (avaliadores, data, modalidade e sala ou link).

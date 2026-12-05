@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -52,6 +52,7 @@ export const Login = () => {
               <Button type="submit" className="w-100" disabled={carregando}>
                 {carregando ? 'Entrando...' : 'Entrar'}
               </Button>
+              <p className="text-center mt-3 mb-0">Não tem conta? <Link to="/cadastro">Cadastre-se</Link></p>
             </form>
           </Card>
         </div>

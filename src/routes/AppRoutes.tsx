@@ -4,6 +4,7 @@ import { Sidebar } from '../components/Sidebar';
 import { usuarioService } from '../services/usuarioService';
 import type { PerfilUsuario } from '../models/Usuario';
 import { Login } from '../pages/Login';
+import { Cadastro } from '../pages/Cadastro';
 import { CadastroTcc } from '../pages/CadastroTcc';
 import { EnvioPdf } from '../pages/EnvioPdf';
 import { SolicitarBanca } from '../pages/SolicitarBanca';
@@ -56,6 +57,7 @@ export const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/cadastro" element={<Cadastro />} />
 
       <Route element={<AreaRestrita perfil="ALUNO" />}>
         <Route path="/aluno" element={<CadastroTcc />} />
