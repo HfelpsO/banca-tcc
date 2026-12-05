@@ -26,39 +26,15 @@ export interface Banca {
   membrosBanca?: MembroBanca[];
 }
 
-export type NovaBanca = Omit<Banca, 'id' | 'notaFinal' | 'resultado' | 'tcc' | 'sala' | 'membrosBanca'>;
-
-// Soma os minutos de duração à data de início
-export function calcularFim(dataHoraInicio: string, duracaoMinutos: number): Date {
-  const fim = new Date(dataHoraInicio);
-  fim.setMinutes(fim.getMinutes() + duracaoMinutos);
-  return fim;
-}
-
-// Dois horários se sobrepõem quando um começa antes do outro terminar
-export function horariosSobrepostos(
-  inicioA: string, duracaoA: number,
-  inicioB: string, duracaoB: number,
-): boolean {
-  const comecoA = new Date(inicioA);
-  const fimA = calcularFim(inicioA, duracaoA);
-  const comecoB = new Date(inicioB);
-  const fimB = calcularFim(inicioB, duracaoB);
-  return comecoA < fimB && comecoB < fimA;
-}
-
 // RF11: procura outra banca (não cancelada) na mesma sala com horário sobreposto
 export function buscarConflitoDeSala(
-  bancas: Banca[],
-  salaId: number,
-  dataHoraInicio: string,
-  duracaoMinutos: number,
-  ignorarBancaId?: number,
+  bancas: Banca[], salaId: number, inicio: string, duracaoMinutos: number, ignorarId?: number,
 ): Banca | undefined {
-  return bancas.find((b) =>
-    b.id !== ignorarBancaId &&
-    b.salaId === salaId &&
-    b.status !== 'CANCELADA' &&
-    horariosSobrepostos(b.dataHoraInicio, b.duracaoMinutos, dataHoraInicio, duracaoMinutos),
-  );
+  const comeco = new Date(inicio).getTime();
+  const fim = comeco + duracaoMinutos * 60000;
+  return bancas.find((b) => {
+    const comecoB = new Date(b.dataHoraInicio).getTime();
+    const fimB = comecoB + b.duracaoMinutos * 60000;
+    return b.id !== ignorarId && b.salaId === salaId && b.status !== 'CANCELADA' && comeco < fimB && comecoB < fim;
+  });
 }

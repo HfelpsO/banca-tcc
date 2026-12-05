@@ -17,8 +17,6 @@ export interface ArquivoTcc {
   observacao: string;
 }
 
-export type NovoArquivoTcc = Omit<ArquivoTcc, 'id'>;
-
 export const TAMANHO_MAXIMO_PDF = 20 * 1024 * 1024; // 20 MB
 
 // RF07: devolve a mensagem de erro, ou '' quando o arquivo é válido

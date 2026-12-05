@@ -12,5 +12,3 @@ export interface Professor {
   instituicaoOrigem: string;
   usuario?: Usuario; // preenchido com _expand=usuario
 }
-
-export type NovoProfessor = Omit<Professor, 'id' | 'usuario'>;

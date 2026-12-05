@@ -9,5 +9,3 @@ export interface Usuario {
   ativo: boolean;
   criadoEm: string;
 }
-
-export type NovoUsuario = Omit<Usuario, 'id'>;

@@ -12,5 +12,3 @@ export interface MembroBanca {
   respondidoEm: string | null;
   banca?: Banca; // preenchido com _expand=banca
 }
-
-export type NovoMembroBanca = Omit<MembroBanca, 'id' | 'banca'>;

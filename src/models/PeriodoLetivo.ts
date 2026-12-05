@@ -6,5 +6,3 @@ export interface PeriodoLetivo {
   prazoEnvioPreBanca: string;
   prazoEnvioVersaoFinal: string;
 }
-
-export type NovoPeriodoLetivo = Omit<PeriodoLetivo, 'id'>;

@@ -5,34 +5,20 @@ export interface Avaliacao {
   membroBancaId: number;
   nota: number; // 0 a 10
   parecer: string;
-  exigeCorrecoes: boolean; // marcado quando o membro exige correções (RF14)
+  exigeCorrecoes: boolean; // o membro exige correções? (usado no RF14)
   registradaEm: string;
 }
 
-export type NovaAvaliacao = Omit<Avaliacao, 'id'>;
-
-// RF14: média das notas dos membros titulares
+// RF14: média das notas dos membros titulares, com duas casas
 export function calcularNotaFinal(avaliacoes: Avaliacao[]): number {
-  if (avaliacoes.length === 0) {
-    return 0;
-  }
-  let soma = 0;
-  for (const avaliacao of avaliacoes) {
-    soma += avaliacao.nota;
-  }
-  const media = soma / avaliacoes.length;
-  return Math.round(media * 100) / 100; // arredonda para duas casas
+  if (avaliacoes.length === 0) return 0;
+  const soma = avaliacoes.reduce((total, a) => total + a.nota, 0);
+  return Math.round((soma / avaliacoes.length) * 100) / 100;
 }
 
-// RF14: REPROVADO se média < 6; APROVADO_COM_RESSALVAS se alguém exigiu correções; senão APROVADO
+// RF14: REPROVADO se a média < 6; APROVADO_COM_RESSALVAS se alguém exigiu correções; senão APROVADO
 export function calcularResultado(avaliacoes: Avaliacao[]): ResultadoBanca {
-  const media = calcularNotaFinal(avaliacoes);
-  if (media < 6) {
-    return 'REPROVADO';
-  }
-  const alguemExigiuCorrecoes = avaliacoes.some((a) => a.exigeCorrecoes);
-  if (alguemExigiuCorrecoes) {
-    return 'APROVADO_COM_RESSALVAS';
-  }
+  if (calcularNotaFinal(avaliacoes) < 6) return 'REPROVADO';
+  if (avaliacoes.some((a) => a.exigeCorrecoes)) return 'APROVADO_COM_RESSALVAS';
   return 'APROVADO';
 }
