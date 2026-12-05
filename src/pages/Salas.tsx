@@ -10,122 +10,87 @@ import { salaService } from '../services/salaService';
 import { bancaService } from '../services/bancaService';
 import type { Sala } from '../models/Sala';
 
-// Formulário vazio
-const SALA_VAZIA = { nome: '', bloco: '', capacidade: '', possuiProjetor: false };
+const VAZIO = { nome: '', bloco: '', capacidade: '', possuiProjetor: false };
 
 // RF02 — CRUD de salas
 export const Salas = () => {
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState('');
-  const [sucesso, setSucesso] = useState('');
-  const [erros, setErros] = useState<Record<string, string>>({});
   const [salas, setSalas] = useState<Sala[]>([]);
+  const [form, setForm] = useState(VAZIO);
   const [editandoId, setEditandoId] = useState<number | null>(null);
-  const [form, setForm] = useState(SALA_VAZIA);
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const [mensagem, setMensagem] = useState('');
+  const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(true);
 
-  const carregar = async () => {
-    try {
-      setSalas(await salaService.listar());
-    } catch {
-      setErro('Erro ao carregar as salas. Verifique se a API está rodando.');
-    } finally {
-      setCarregando(false);
-    }
-  };
+  const carregar = () =>
+    salaService.listar()
+      .then(setSalas)
+      .catch(() => setErro('Erro ao carregar. Verifique se o "npm run api" está rodando.'))
+      .finally(() => setCarregando(false));
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     carregar();
   }, []);
 
   const limpar = () => {
-    setForm(SALA_VAZIA);
+    setForm(VAZIO);
     setEditandoId(null);
     setErros({});
   };
 
-  const validar = (): boolean => {
+  const salvar = async () => {
     const novosErros: Record<string, string> = {};
     if (!form.nome.trim()) novosErros.nome = 'Informe o nome.';
     if (!form.bloco.trim()) novosErros.bloco = 'Informe o bloco.';
-    if (!form.capacidade || Number(form.capacidade) <= 0) novosErros.capacidade = 'A capacidade deve ser maior que zero.';
+    if (Number(form.capacidade) <= 0) novosErros.capacidade = 'A capacidade deve ser maior que zero.';
     setErros(novosErros);
-    return Object.keys(novosErros).length === 0;
-  };
+    if (Object.keys(novosErros).length > 0) return;
 
-  const salvar = async () => {
-    if (!validar()) return;
-    const dados = {
-      nome: form.nome.trim(),
-      bloco: form.bloco.trim(),
-      capacidade: Number(form.capacidade),
-      possuiProjetor: form.possuiProjetor,
-    };
+    const dados = { ...form, capacidade: Number(form.capacidade) };
     try {
-      if (editandoId) {
-        await salaService.atualizar(editandoId, dados);
-        setSucesso('Sala atualizada.');
-      } else {
-        await salaService.criar(dados);
-        setSucesso('Sala cadastrada.');
-      }
+      if (editandoId) await salaService.atualizar(editandoId, dados);
+      else await salaService.criar(dados);
+      setMensagem('Sala salva.');
       limpar();
-      await carregar();
+      carregar();
     } catch {
       setErro('Erro ao salvar a sala.');
     }
   };
 
-  const editar = (sala: Sala) => {
-    setEditandoId(sala.id);
-    setForm({ nome: sala.nome, bloco: sala.bloco, capacidade: String(sala.capacidade), possuiProjetor: sala.possuiProjetor });
-    setErros({});
+  const editar = (s: Sala) => {
+    setEditandoId(s.id);
+    setForm({ nome: s.nome, bloco: s.bloco, capacidade: String(s.capacidade), possuiProjetor: s.possuiProjetor });
   };
 
-  const excluir = async (sala: Sala) => {
-    if (!window.confirm(`Excluir a sala ${sala.nome}?`)) return;
-    try {
-      // não deixa excluir sala usada por alguma banca
-      // (o JSON Server apagaria essas bancas junto, por causa do salaId)
-      const bancas = await bancaService.listar();
-      const emUso = bancas.some((b) => b.salaId === sala.id);
-      if (emUso) {
-        setErro('Esta sala já foi usada em bancas e não pode ser excluída.');
-        return;
-      }
-      await salaService.excluir(sala.id);
-      setSucesso('Sala excluída.');
-      await carregar();
-    } catch {
-      setErro('Erro ao excluir a sala.');
-    }
+  const excluir = async (s: Sala) => {
+    if (!window.confirm(`Excluir a sala ${s.nome}?`)) return;
+    // o JSON Server apagaria junto as bancas dessa sala
+    if ((await bancaService.listar(`?salaId=${s.id}`)).length > 0) return setErro('Esta sala é usada em bancas.');
+    await salaService.excluir(s.id);
+    carregar();
   };
 
   if (carregando) return <Spinner />;
 
   return (
     <>
-      <h2 className="fw-bold mb-4">Salas</h2>
-      {sucesso && <Alert variant="success" onClose={() => setSucesso('')}>{sucesso}</Alert>}
+      <h2 className="mb-4">Salas</h2>
+      {mensagem && <Alert variant="success" onClose={() => setMensagem('')}>{mensagem}</Alert>}
       {erro && <Alert variant="danger" onClose={() => setErro('')}>{erro}</Alert>}
-
-      <div className="row g-4">
+      <div className="row">
         <div className="col-lg-4">
           <Card title={editandoId ? 'Editar sala' : 'Nova sala'}>
-            <Input label="Nome" name="nome" value={form.nome} error={erros.nome} placeholder="Ex.: Sala 204"
+            <Input label="Nome" name="nome" value={form.nome} error={erros.nome}
               onChange={(v) => setForm({ ...form, nome: v })} />
-            <Input label="Bloco" name="bloco" value={form.bloco} error={erros.bloco} placeholder="Ex.: Bloco C"
+            <Input label="Bloco" name="bloco" value={form.bloco} error={erros.bloco}
               onChange={(v) => setForm({ ...form, bloco: v })} />
-            <Input label="Capacidade" name="capacidade" type="number" min={1} value={form.capacidade} error={erros.capacidade}
+            <Input label="Capacidade" name="capacidade" type="number" value={form.capacidade} error={erros.capacidade}
               onChange={(v) => setForm({ ...form, capacidade: v })} />
             <Checkbox label="Possui projetor" name="possuiProjetor" checked={form.possuiProjetor}
               onChange={(v) => setForm({ ...form, possuiProjetor: v })} />
-            <div className="d-flex gap-2">
-              <Button variant="outline-secondary" className="w-50" onClick={limpar}>Cancelar</Button>
-              <Button variant={editandoId ? 'warning' : 'primary'} className="w-50" onClick={salvar}>
-                {editandoId ? 'Atualizar' : 'Salvar'}
-              </Button>
-            </div>
+            <Button onClick={salvar}>Salvar</Button>{' '}
+            <Button variant="outline-secondary" onClick={limpar}>Cancelar</Button>
           </Card>
         </div>
         <div className="col-lg-8">
@@ -139,10 +104,10 @@ export const Salas = () => {
                 { titulo: 'Projetor', render: (s) => (s.possuiProjetor ? 'Sim' : 'Não') },
               ]}
               renderActions={(s) => (
-                <div className="d-flex gap-2">
-                  <Button size="sm" variant="outline-primary" onClick={() => editar(s)}>Editar</Button>
+                <>
+                  <Button size="sm" variant="outline-primary" onClick={() => editar(s)}>Editar</Button>{' '}
                   <Button size="sm" variant="outline-danger" onClick={() => excluir(s)}>Excluir</Button>
-                </div>
+                </>
               )}
             />
           </Card>
