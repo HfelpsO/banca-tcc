@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Variant = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'light'
-  | 'outline-primary' | 'outline-secondary' | 'outline-success' | 'outline-danger';
+type Variant = 'primary' | 'secondary' | 'success' | 'danger' | 'warning'
+  | 'outline-primary' | 'outline-secondary' | 'outline-danger';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;

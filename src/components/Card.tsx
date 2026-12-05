@@ -3,14 +3,13 @@ import type { ReactNode } from 'react';
 interface CardProps {
   title?: string;
   children: ReactNode;
-  className?: string;
 }
 
-export const Card = ({ title, children, className = '' }: CardProps) => {
+export const Card = ({ title, children }: CardProps) => {
   return (
-    <div className={`card cartao ${className}`}>
+    <div className="card mb-4">
       <div className="card-body">
-        {title && <h5 className="card-title fw-semibold mb-3">{title}</h5>}
+        {title && <h5 className="card-title mb-3">{title}</h5>}
         {children}
       </div>
     </div>

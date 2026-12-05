@@ -5,14 +5,11 @@ interface ModalProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
-  footer?: ReactNode; // botões do rodapé
 }
 
-// Modal do Bootstrap controlado pelo React (sem usar o JavaScript do Bootstrap)
-export const Modal = ({ show, title, onClose, children, footer }: ModalProps) => {
-  if (!show) {
-    return null;
-  }
+// Modal do Bootstrap controlado pelo React (sem o JavaScript do Bootstrap)
+export const Modal = ({ show, title, onClose, children }: ModalProps) => {
+  if (!show) return null;
   return (
     <>
       <div className="modal d-block" tabIndex={-1}>
@@ -23,7 +20,6 @@ export const Modal = ({ show, title, onClose, children, footer }: ModalProps) =>
               <button type="button" className="btn-close" onClick={onClose}></button>
             </div>
             <div className="modal-body">{children}</div>
-            {footer && <div className="modal-footer">{footer}</div>}
           </div>
         </div>
       </div>

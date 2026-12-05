@@ -1,69 +1,84 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
-import { authService } from './services/authService';
-import { Layout } from './pages/Layout';
+import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { Navbar } from './components/Navbar';
+import { Sidebar } from './components/Sidebar';
+import { usuarioService } from './services/usuarioService';
+import type { PerfilUsuario } from './models/Usuario';
 import { Login } from './pages/Login';
-import { PainelAluno } from './pages/PainelAluno';
 import { CadastroTcc } from './pages/CadastroTcc';
 import { EnvioPdf } from './pages/EnvioPdf';
 import { SolicitarBanca } from './pages/SolicitarBanca';
-import { PainelProfessor } from './pages/PainelProfessor';
 import { ArquivosOrientandos } from './pages/ArquivosOrientandos';
 import { MinhasBancas } from './pages/MinhasBancas';
 import { AvaliacaoBanca } from './pages/AvaliacaoBanca';
-import { Disponibilidades } from './pages/Disponibilidades';
-import { PainelCoordenador } from './pages/PainelCoordenador';
 import { AgendaBancas } from './pages/AgendaBancas';
+import { Alunos } from './pages/Alunos';
+import { Professores } from './pages/Professores';
+import { Cursos } from './pages/Cursos';
 import { Salas } from './pages/Salas';
 import { Periodos } from './pages/Periodos';
-import { Professores } from './pages/Professores';
-import { Notificacoes } from './pages/Notificacoes';
-import { AtaBanca } from './pages/AtaBanca';
 
-// Página inicial de acordo com o perfil logado
-const Inicio = () => {
-  const usuario = authService.usuarioLogado();
+// Página inicial de cada perfil
+const INICIO: Record<PerfilUsuario, string> = {
+  ALUNO: '/aluno',
+  PROFESSOR: '/professor',
+  COORDENADOR: '/coordenador',
+};
+
+// Moldura das páginas internas: só abre para o perfil certo
+const AreaRestrita = ({ perfil }: { perfil: PerfilUsuario }) => {
+  const usuario = usuarioService.usuarioLogado();
+  const navigate = useNavigate();
   if (!usuario) return <Navigate to="/login" />;
-  if (usuario.perfil === 'ALUNO') return <Navigate to="/aluno" />;
-  if (usuario.perfil === 'PROFESSOR') return <Navigate to="/professor" />;
-  return <Navigate to="/coordenador" />;
+  if (usuario.perfil !== perfil) return <Navigate to={INICIO[usuario.perfil]} />;
+
+  const sair = () => {
+    usuarioService.sair();
+    navigate('/login');
+  };
+
+  return (
+    <>
+      <Navbar usuario={usuario} onSair={sair} />
+      <div className="container-fluid">
+        <div className="row min-vh-100">
+          <Sidebar perfil={perfil} />
+          <main className="col-md-9 col-lg-10 p-4">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </>
+  );
 };
 
 function App() {
+  const usuario = usuarioService.usuarioLogado();
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={<Inicio />} />
 
-      <Route element={<Layout perfil="ALUNO" />}>
-        <Route path="/aluno" element={<PainelAluno />} />
-        <Route path="/aluno/tcc" element={<CadastroTcc />} />
+      <Route element={<AreaRestrita perfil="ALUNO" />}>
+        <Route path="/aluno" element={<CadastroTcc />} />
         <Route path="/aluno/pdf" element={<EnvioPdf />} />
         <Route path="/aluno/banca" element={<SolicitarBanca />} />
       </Route>
 
-      <Route element={<Layout perfil="PROFESSOR" />}>
-        <Route path="/professor" element={<PainelProfessor />} />
-        <Route path="/professor/arquivos" element={<ArquivosOrientandos />} />
+      <Route element={<AreaRestrita perfil="PROFESSOR" />}>
+        <Route path="/professor" element={<ArquivosOrientandos />} />
         <Route path="/professor/bancas" element={<MinhasBancas />} />
-        <Route path="/professor/bancas/:id/avaliar" element={<AvaliacaoBanca />} />
-        <Route path="/professor/disponibilidade" element={<Disponibilidades />} />
+        <Route path="/professor/bancas/:id" element={<AvaliacaoBanca />} />
       </Route>
 
-      <Route element={<Layout perfil="COORDENADOR" />}>
-        <Route path="/coordenador" element={<PainelCoordenador />} />
-        <Route path="/coordenador/bancas" element={<AgendaBancas />} />
+      <Route element={<AreaRestrita perfil="COORDENADOR" />}>
+        <Route path="/coordenador" element={<AgendaBancas />} />
+        <Route path="/coordenador/alunos" element={<Alunos />} />
+        <Route path="/coordenador/professores" element={<Professores />} />
+        <Route path="/coordenador/cursos" element={<Cursos />} />
         <Route path="/coordenador/salas" element={<Salas />} />
         <Route path="/coordenador/periodos" element={<Periodos />} />
-        <Route path="/coordenador/professores" element={<Professores />} />
       </Route>
 
-      {/* páginas usadas por todos os perfis */}
-      <Route element={<Layout />}>
-        <Route path="/notificacoes" element={<Notificacoes />} />
-        <Route path="/bancas/:id/ata" element={<AtaBanca />} />
-      </Route>
-
-      <Route path="*" element={<Navigate to="/" />} />
+      <Route path="*" element={<Navigate to={usuario ? INICIO[usuario.perfil] : '/login'} />} />
     </Routes>
   );
 }
